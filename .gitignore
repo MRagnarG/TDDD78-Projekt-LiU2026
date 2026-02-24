@@ -633,4 +633,6 @@ gradle-app.setting
 # Java heap dump
 *.hprof
 
+docs
+
 # End of https://www.toptal.com/developers/gitignore/api/vim,java,jenv,bluej,emacs,linux,macos,maven,gradle,python,eclipse,windows,intellij,netbeans,libreoffice,sublimetext,visualstudiocode
