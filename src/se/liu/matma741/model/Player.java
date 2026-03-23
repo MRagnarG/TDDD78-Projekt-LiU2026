@@ -4,40 +4,45 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Player implements Drawable, Positionable
+public class Player implements Positionable
 {
     private final String name;
-    private List<Position> positions;
+    private Position primaryPos;
+    private List<Position> secondaryPos = new ArrayList<>();
     private int xPos;
     private int yPos;
 
-    public Player(final String name, final Position position) {
+    public Player(final String name, final Position primaryPos) {
 	this.name = name;
-	this.positions = new ArrayList<>();
-	positions.add(position);
+	this.primaryPos = primaryPos;
     }
 
-    public Player(final String name, final List<Position> positions) {
+    public Player(final String name, final Position primaryPos, final List<Position> secondaryPos) {
 	this.name = name;
-	this.positions = new ArrayList<>(positions);
+	this.primaryPos = primaryPos;
+	this.secondaryPos = new ArrayList<>(secondaryPos);
+    }
+
+    public Position getPrimaryPos() {
+	return primaryPos;
+    }
+
+    public List<Position> getSecondaryPos() {
+	return secondaryPos;
+    }
+
+    @Override public String toString() {
+	return "Player{" + "name= '" + name + '\'' + ", primaryPos= " + primaryPos + ", secondaryPos= " + secondaryPos + '}';
     }
 
     public void addPosition(Position position){
-	this.positions.add(position);
+	this.secondaryPos.add(position);
     }
 
     public String getName() {
 	return name;
     }
 
-    public List<Position> getPositions() {
-	return positions;
-    }
-
-    @Override public String toString() {
-	return "Player{" + "name: '" + name + '\'' +
-	       ", positions: " + positions + '}';
-    }
 
     public static void main(String[] args){
 	Player player1 = new Player("Messi", Position.LW);
@@ -46,19 +51,16 @@ public class Player implements Drawable, Positionable
 	System.out.println(player1);
     }
 
-    @Override public void draw(final Graphics2D g) {
-
-    }
-
     @Override public int getX() {
-	return 0;
+	return xPos;
     }
 
     @Override public int getY() {
-	return 0;
+	return yPos;
     }
 
     @Override public void setPosition(final int x, final int y) {
-
+	this.xPos = x;
+	this.yPos = y;
     }
 }

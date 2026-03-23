@@ -1,0 +1,19 @@
+
+{
+  "4231": {
+    "slots": [
+      { "id": "RB", "group": "DEF", "x": 100, "y": 200 },
+      { "id": "CB1", "group": "DEF", "x": 150, "y": 180 },
+      { "id": "CB2", "group": "DEF", "x": 150, "y": 220 },
+      { "id": "LB", "group": "DEF", "x": 200, "y": 200 },
+
+      { "id": "CDM1", "group": "MID", "x": 280, "y": 170 },
+      { "id": "CDM2", "group": "MID", "x": 280, "y": 230 },
+      { "id": "CAM", "group": "MID", "x": 360, "y": 200 },
+      { "id": "RM", "group": "MID", "x": 340, "y": 120 },
+      { "id": "LM", "group": "MID", "x": 340, "y": 280 },
+
+      { "id": "ST", "group": "ATA", "x": 460, "y": 200 }
+    ]
+  }
+}
