@@ -1,0 +1,20 @@
+{
+  "532": {
+    "slots": [
+      { "position": "GK",  "x": 120, "y": 290 },
+
+      { "position": "RWB", "x": 245, "y": 110 },
+      { "position": "CB", "x": 235, "y": 200 },
+      { "position": "CB", "x": 235, "y": 290 },
+      { "position": "CB", "x": 235, "y": 380 },
+      { "position": "LWB", "x": 245, "y": 470 },
+
+      { "position": "CM", "x": 340, "y": 195 },
+      { "position": "CM", "x": 340, "y": 290 },
+      { "position": "CM", "x": 340, "y": 385 },
+
+      { "position": "ST", "x": 430, "y": 220 },
+      { "position": "ST", "x": 430, "y": 360 }
+    ]
+  }
+}

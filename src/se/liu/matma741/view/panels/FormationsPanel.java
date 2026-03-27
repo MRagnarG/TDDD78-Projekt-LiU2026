@@ -1,0 +1,213 @@
+package se.liu.matma741.view.panels;
+
+import se.liu.matma741.model.Listener;
+import se.liu.matma741.view.TacticalBoard;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import java.awt.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+public class FormationsPanel extends JPanel implements Listener
+{
+
+    List<String> formations = new ArrayList<>();
+    private static final Path FORMATIONS_DIR =
+	    Path.of("src", "se", "liu", "matma741", "data", "formations");
+
+
+    private static final Color BG        = new Color(18, 18, 22);
+    private static final Color BG_LIST   = new Color(26, 26, 32);
+    private static final Color FG        = new Color(210, 210, 215);
+    private static final Color SELECTION = new Color(60, 100, 180);
+
+    private final TacticalBoard board;
+    private final JList<String> homeList;
+    private final JList<String> awayList;
+
+
+    public FormationsPanel(final TacticalBoard board) {
+	this.board = board;
+
+	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
+	setBackground(BG);
+	setBorder(new EmptyBorder(12, 10, 12, 10));
+
+	List<String> formations = loadFormationNames();
+
+	homeList = buildList(formations);
+	awayList = buildList(formations);
+
+	// Pre-select the current formation for each team
+	selectInList(homeList, board.getHomeTeam().getFormation().getName());
+	selectInList(awayList, board.getAwayTeam().getFormation().getName());
+
+	// When the user finishes selecting a formation in the home list,
+	// apply it to the home team on the board.
+	homeList.addListSelectionListener(e -> {
+	    if (!e.getValueIsAdjusting() && homeList.getSelectedValue() != null) {
+		this.board.setHomeFormation(homeList.getSelectedValue());
+	    }
+	});
+	awayList.addListSelectionListener(e -> {
+	    if (!e.getValueIsAdjusting() && awayList.getSelectedValue() != null) {
+		this.board.setAwayFormation(awayList.getSelectedValue());
+	    }
+	});
+
+	board.addListener(this);
+
+	add(Box.createVerticalStrut(15));
+	add(sectionLabel("HOME FORMATION"));
+	add(Box.createVerticalStrut(6));
+	add(scrollFor(homeList));
+	add(Box.createVerticalStrut(150));
+	add(sectionLabel("AWAY FORMATION"));
+	add(Box.createVerticalStrut(6));
+	add(scrollFor(awayList));
+    }
+
+    @Override public void boardChanged() {
+	selectInList(homeList, board.getHomeTeam().getFormation().getName());
+	selectInList(awayList, board.getAwayTeam().getFormation().getName());
+    }
+
+    /**
+     * Loads all available formation names from the formations directory.
+     * Returns an sorted list of formation names without the .json in the name.
+     * Returns an empty list if the directory cannot be read.
+     *
+     * @return a sorted list of formation names, e.g. ["352", "433", "442"]
+     */
+    private static List<String> loadFormationNames() {
+	// Create an empty list to store the formation names
+	List<String> formationNames = new ArrayList<>();
+
+	try {
+	    // Get all files in the formations directory
+	    List<Path> allFiles = Files.list(FORMATIONS_DIR).toList();
+
+	    // Loop through each file
+	    for (Path file : allFiles) {
+
+		// Only add the file if it ends with .json
+		if (file.toString().endsWith(".json")) {
+
+		    // Get just the filename without the folder path, ex.: "442.json"
+		    String fileName = file.getFileName().toString();
+
+		    // Remove the .json extension so we just get the name, ex.: "442"
+		    String formationName = fileName.replace(".json", "");
+
+		    formationNames.add(formationName);
+		}
+	    }
+
+	    // Sort the list alphabetically before returning
+	    Collections.sort(formationNames);
+
+	} catch (IOException e) {
+	    // If the directory could not be read, print an error and return an empty list
+	    System.err.println("Could not read formations directory: " + e.getMessage());
+	    return List.of();
+	}
+
+	return formationNames;
+    }
+
+    private JList<String> buildList(final List<String> items) {
+	// Convert the list to an array because JList wants an array
+	String[] itemArray = new String[items.size()];
+	for (int i = 0; i < items.size(); i++) {
+	    itemArray[i] = items.get(i);
+	}
+
+	// Create the list
+	JList<String> list = new JList<>(itemArray);
+
+	// Only allow one item to be selected at a time
+	list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+	// Set colors
+	list.setBackground(BG_LIST);
+	list.setForeground(FG);
+
+	// Set font
+	list.setFont(new Font("Monospaced", Font.PLAIN, 13));
+
+	// Set the height of each row in pixels
+	list.setFixedCellHeight(26);
+
+	// Set the color of the selected item
+	list.setSelectionBackground(SELECTION);
+	list.setSelectionForeground(Color.WHITE);
+
+	// Add some padding around the list items (top, left, bottom, right)
+	list.setBorder(new EmptyBorder(4, 8, 4, 8));
+
+	return list;
+    }
+
+    private JScrollPane scrollFor(final JList<String> list) {
+	// Wrap the list in a scroll pane.
+	JScrollPane scroll = new JScrollPane(list);
+
+	// Set the background color of the scroll pane.
+	scroll.setBackground(BG_LIST);
+
+	// Add a border around the scroll pane.
+	scroll.setBorder(BorderFactory.createLineBorder(new Color(50, 50, 60)));
+
+	// Let the scroll pane grow as wide as possible but limit the height to 220 pixels
+	int maxWidth = Integer.MAX_VALUE;
+	int maxHeight = 220;
+	scroll.setMaximumSize(new Dimension(maxWidth, maxHeight));
+
+	// Also set the background of the inner visible area
+	scroll.getViewport().setBackground(BG_LIST);
+
+	return scroll;
+    }
+
+    private JLabel sectionLabel(final String text) {
+	// Create a label with the given text
+	JLabel label = new JLabel(text);
+
+	// Set the text color to a gray-blueish
+	label.setForeground(new Color(140, 140, 160));
+
+	// Set the font
+	label.setFont(new Font("Arial", Font.BOLD, 10));
+
+	// Align the label to the left side
+	label.setAlignmentX(LEFT_ALIGNMENT);
+
+	return label;
+    }
+
+    private static void selectInList(final JList<String> list, final String value) {
+	// Get the data model of the list so we can loop through its items
+	ListModel<String> model = list.getModel();
+
+	// Loop through each item in the list
+	for (int i = 0; i < model.getSize(); i++) {
+
+	    // Check if the current item matches the value we are looking for
+	    if (model.getElementAt(i).equals(value)) {
+
+		// Select the item and scroll to it so it's visible
+		list.setSelectedIndex(i);
+		list.ensureIndexIsVisible(i);
+		return;
+	    }
+	}
+	// If no match was found, the selection stays unchanged
+    }
+
+}

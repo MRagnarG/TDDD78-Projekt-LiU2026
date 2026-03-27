@@ -7,6 +7,7 @@ import java.awt.*;
 
 public class MainPanel extends JPanel
 {
+
     public MainPanel(TacticalBoard board ){
 	setLayout(new BorderLayout());
 	setBackground(new Color(12,12,14));
@@ -16,6 +17,5 @@ public class MainPanel extends JPanel
 	wrapper.add(new FieldPanel(board));
 
 	add(wrapper, BorderLayout.CENTER);
-
     }
 }

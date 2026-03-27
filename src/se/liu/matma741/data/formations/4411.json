@@ -1,0 +1,21 @@
+{
+  "4411": {
+    "slots": [
+      { "position": "GK",  "x": 120, "y": 290 },
+
+      { "position": "RB",  "x": 235, "y": 145 },
+      { "position": "CB", "x": 235, "y": 230 },
+      { "position": "CB", "x": 235, "y": 349 },
+      { "position": "LB",  "x": 235, "y": 434 },
+
+      { "position": "RWM",  "x": 335, "y": 145 },
+      { "position": "CM", "x": 315, "y": 230 },
+      { "position": "CM", "x": 315, "y": 349 },
+      { "position": "LWM",  "x": 335, "y": 434 },
+
+      { "position": "AM",  "x": 390, "y": 290 },
+
+      { "position": "ST",  "x": 445, "y": 290 }
+    ]
+  }
+}

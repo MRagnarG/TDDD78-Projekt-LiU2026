@@ -14,85 +14,109 @@ import java.util.Map;
 
 public class Formation
 {
+    private static final int SLOT_COUNT  = 11;
+    // Start of the left and right side on x-coordinates.
+    private static final int FIELD_LEFT  = 105;
+    private static final int FIELD_RIGHT = 856;
+
     private final String name;
-    private final List<Position> positions;
 
-    public Formation(final String name, final List<Position> positions) {
-	validatePositions(positions);
+    public Formation(final String name) {
 	this.name = name;
-	this.positions = new ArrayList<>(positions);
     }
 
-    private static void validatePositions(final List<Position> positions) {
-	if (positions.size() != 11) { // Checks for valid player amount.
-	    throw new IllegalArgumentException(
-		    "A formation must have exactly 11 positions, got: "
-		    + positions.size());
-	}
-
-	EnumMap<Position.Group, Integer> groupCount = new EnumMap<>(Position.Group.class);
-
-	for (Position.Group group : Position.Group.values()) {
-	    // Insert each position group on the EnumMap and set's it's
-	    // initial count to 0.
-	    groupCount.put(group, 0);
-	}
-
-	for (Position p : positions) {
-	    // For each position on the Formation positions, add 1 to the
-	    // position grup it belongs.
-	    Position.Group posGroup = p.getPosGroup();
-	    groupCount.put(posGroup, groupCount.get(posGroup) + 1);
-	}
-
-	if (groupCount.get(Position.Group.GOALKEEPER) != 1) { // Checks at least 1 goalkeeper.
-	    throw new IllegalArgumentException("Formation must have exactly 1 goalkeeper.");
-	}
-
-	for (Position.Group group : Position.Group.values()) {
-	    // Checks at least one player per positional group.
-	    if (groupCount.get(group) == 0) {
-		throw new IllegalArgumentException(
-			"Formation must have at least 1 player in every group," +
-			" missing : " + group);
-	    }
-	}
-    }
+    public String getName() { return name; }
 
     @Override public String toString() {
-	return "Formation{" + "name: '" + name +
-	       '\'' + ", positions: " + positions + '}';
+	return "Formation{name='" + name + "'}";
     }
 
-    public String getName() {
-	return name;
-    }
+    /**
+     * Assigns each player a position and coordinates based on this formation's slots.
+     * If mirrored is true, the x-coordinates are flipped to the opposite side of the field.
+     *
+     * @param players  the list of players to position
+     * @param mirrored whether to mirror the formation horizontally
+     * @throws IOException if the formation's JSON file cannot be read
+     */
+    public void applyPositions(final List<Player> players,
+			       final boolean mirrored) throws IOException
+    {
+	List<Slot> slots = loadSlots();
 
-    public List<Position> getPositions() {
-	return positions;
-    }
-
-    public List<Position> getPositionsByGroup(final Position.Group group) {
-	List<Position> result = new ArrayList<>();
-	for (Position p : positions) {
-	    if (p.getPosGroup() == group) {
-		result.add(p);
-	    }
+	for (int i = 0; i < players.size() && i < slots.size(); i++) {
+	    Slot slot = slots.get(i);
+	    players.get(i).setCoordPosition(applyMirror(slot.x, mirrored), slot.y);
+	    players.get(i).setPositionLabel(slot.position);
 	}
-	return result;
     }
 
-    public Map<String, Object> getFormation() throws IOException {
+    /**
+     * Returns the mirrored x-coordinate if mirrored is true,
+     * otherwise returns the original x-coordinate unchanged.
+     * Uses the formula FIELD_LEFT + FIELD_RIGHT - x to reflect
+     * the position across the horizontal part of the field.
+     *
+     * @param x the original x-coordinate
+     * @param mirrored whether to mirror the x-coordinate
+     * @return the mirrored or original x-coordinate
+     */
+    private static int applyMirror(final int x, final boolean mirrored) {
+	return mirrored ? FIELD_LEFT + FIELD_RIGHT - x : x;
+    }
+
+
+    @SuppressWarnings("unchecked")
+    private List<Slot> loadSlots() throws IOException {
 	String json = Files.readString(
-		Path.of("src", "se", "liu", "matma741", "data", this.name + ".json")
-	);
+		Path.of("src", "se", "liu", "matma741", "data", "formations", this.name + ".json"));
 
 	Gson gson = new Gson();
 
-	// So Gson knows this JSON should become Map<String, Object>.
+	// Tell Gson to convert the JSON as a Map<String, Object>,
+	// using TypeToken to preserve generic type info at runtime.
 	Type type = new TypeToken<Map<String, Object>>() {}.getType();
 
-	return gson.fromJson(json, type);
+	// Convert the JSON string into a nested Map representing the file.
+	Map<String, Object> jsonMap = gson.fromJson(json, type);
+
+	Map<String, Object> formationData  = (Map<String, Object>) jsonMap.get(this.name);
+	List<Map<String, Object>> rawSlots = (List<Map<String, Object>>) formationData.get("slots");
+
+	// Check if the formation on the file is valid.
+	if (rawSlots.size() != SLOT_COUNT) {
+	    throw new IllegalStateException(
+		    "Formation '" + name + "' has " + rawSlots.size() +
+		    " slots, expected " + SLOT_COUNT);
+	}
+
+	// Convert each raw slot data into a Slot type object and
+	// group them into a list.
+	List<Slot> slots = new ArrayList<>(SLOT_COUNT);
+	for (Map<String, Object> raw : rawSlots) {
+	    String posName = (String) raw.get("position");
+	    int x = ((Number) raw.get("x")).intValue();
+	    int y = ((Number) raw.get("y")).intValue();
+	    slots.add(new Slot(Position.valueOf(posName), x, y));
+	}
+	return slots;
     }
 
+    /**
+     * A Slot is a representation of one row on the Formation
+     * JSON file, where you have the Position of the Player
+     * such as the coordinates it should be spawned.
+     * Example: { "position": "ST",  "x": 445, "y": 290 } .
+     */
+    private static final class Slot {
+	final Position position;
+	final int x;
+	final int y;
+
+	Slot(final Position position, final int x, final int y) {
+	    this.position = position;
+	    this.x = x;
+	    this.y = y;
+	}
+    }
 }

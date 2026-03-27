@@ -1,64 +1,89 @@
 package se.liu.matma741.view.panels;
 
+import se.liu.matma741.model.Boll;
+import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.Player;
+import se.liu.matma741.model.Positionable;
 import se.liu.matma741.view.TacticalBoard;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseListener;
+import java.awt.event.MouseMotionListener;
+import java.awt.geom.Ellipse2D;
 import java.awt.geom.Point2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
-public class FieldPanel extends JPanel
+public class FieldPanel extends JComponent implements Listener, MouseListener, MouseMotionListener
 {
     private TacticalBoard board;
+    private List<Player> boardPlayers = new ArrayList<>();
+    final Boll boardBoll ;
+    private Positionable selectedObject = null;
     private BufferedImage fieldImage = null;
     static final private int FIELD_WIDTH = 960;
     static final private int FIELD_HEIGHT = 596;
 
+    private static final int RADIUS = 15; // token radius in pixels
+
+    // Start X and Y coordinates to the mouse.
+    private int startMouseX;
+    private int startMouseY;
+
+    // Start X and Y coordinates to the movable object.
+    private int startObjectX;
+    private int startObjectY;
+
     public FieldPanel(TacticalBoard board) {
 	try {
-	    fieldImage = ImageIO.read(getClass().getResource("textured_field.png"));
+	    fieldImage = ImageIO.read(getClass().getResource("resources/textured_field.png"));
 	} catch (IOException e) {
 	    System.err.println("Could not load field image: " + e.getMessage());
 	}
 	setPreferredSize(new Dimension(FIELD_WIDTH, FIELD_HEIGHT));
 	setOpaque(true);
 	this.board = board;
+	this.boardPlayers.addAll(board.getHomePlayers());
+	this.boardPlayers.addAll(board.getAwayPlayers());
+	this.boardBoll = board.getBoll();
+	this.addMouseListener(this);
+	this.addMouseMotionListener(this);
+	board.addListener(this);
     }
 
     @Override
     protected void paintComponent(Graphics g) {
 	super.paintComponent(g);
-
 	Graphics2D g2 = (Graphics2D) g;
 
 	// Rendering quality
-	g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
-			    RenderingHints.VALUE_ANTIALIAS_ON);
-	g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,
-			    RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-	g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,
-			    RenderingHints.VALUE_INTERPOLATION_BICUBIC);
-	g2.setRenderingHint(RenderingHints.KEY_RENDERING,
-			    RenderingHints.VALUE_RENDER_QUALITY);
-	g2.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING,
-			    RenderingHints.VALUE_COLOR_RENDER_QUALITY);
+	applyRenderingHints(g2);
 
 	// Draw field image (bottom layer)
 	if (fieldImage != null) {
 	    g2.drawImage(fieldImage, 0, 0, getWidth(), getHeight(), this);
 	}
 
-	// Effects on top
+	// Effects and objects on top
 	applyVisualFX(g2);
+    }
+
+    private void applyRenderingHints(Graphics2D g2) {
+	g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,       RenderingHints.VALUE_ANTIALIAS_ON);
+	g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,  RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+	g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION,      RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+	g2.setRenderingHint(RenderingHints.KEY_RENDERING,          RenderingHints.VALUE_RENDER_QUALITY);
+	g2.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING,    RenderingHints.VALUE_COLOR_RENDER_QUALITY);
     }
 
     private void applyVisualFX(Graphics2D g2) {
 
-	//Vignette (darkens edges, draws focus to center)
+	//Vignette
 	Point2D center = new Point2D.Float(getWidth() / 2.0f, getHeight() / 2.0f);
 	float radius = Math.max(getWidth(), getHeight()) * 0.55f;
 	float[] stops  = { 0.35f, 1.0f };
@@ -69,8 +94,9 @@ public class FieldPanel extends JPanel
 	g2.setPaint(new RadialGradientPaint(center, radius, stops, colors));
 	g2.fillRect(0, 0, getWidth(), getHeight());
 
-	// Paint the players
+	// Paint the players and the boll
 	paintPlayers(g2);
+	paintBoll(g2);
 
 	//Glow border around the field
 	int[] alphas  = { 15, 35, 60, 120 };
@@ -83,8 +109,7 @@ public class FieldPanel extends JPanel
 	}
     }
 
-    private void paintPlayers(Graphics2D g2){
-	int size = 10;
+    private void paintPlayers(Graphics2D g2) {
 	List<Player> homePlayers = this.board.getHomePlayers();
 	List<Player> awayPlayers = this.board.getAwayPlayers();
 
@@ -93,14 +118,196 @@ public class FieldPanel extends JPanel
 	    return;
 	}
 
-	for (Player homePlayer : homePlayers){
-	    g2.setColor(this.board.getHomeTeam().getColor());
-	    g2.fillOval(homePlayer.getX() - size/2, homePlayer.getY() - size/2, size, size);
+	paintTeam(g2, homePlayers, board.getHomeTeam().getColor());
+	paintTeam(g2, awayPlayers, board.getAwayTeam().getColor());
+    }
+
+    private void paintTeam(Graphics2D g2, List<Player> players, Color teamColor) {
+	Font font = new Font("Arial", Font.BOLD, 9);
+	final int nameOffset = 10; // vertical gap between token and player name
+
+	for (Player p : players) {
+	    paintToken(g2, p.getX(), p.getY(), teamColor, RADIUS);
+	    g2.setFont(font);
+	    g2.setColor(Color.WHITE);
+	    g2.drawString(p.getName(), p.getX() - RADIUS, p.getY() + RADIUS + nameOffset);
+	    g2.setColor(contrastColor(teamColor));
+	    g2.drawString(p.getPositionLabel().name(), p.getX() - 7, p.getY() + 5);
+	}
+    }
+
+    private void paintBoll(Graphics2D g2){
+	int size = RADIUS / 3;
+    	paintToken(g2, boardBoll.getX(), boardBoll.getY(), Color.WHITE, size);
+    }
+
+    private static void paintToken(Graphics2D g2, int px, int py, Color teamColor, int rad) {
+	int d = rad * 2;
+	int x = px - rad;
+	int y = py - rad;
+
+	// Matches the base color with the matte board
+	Color base = new Color(
+		Math.min(255, (int)(teamColor.getRed()   * 0.88f)),
+		Math.min(255, (int)(teamColor.getGreen() * 0.88f)),
+		Math.min(255, (int)(teamColor.getBlue()  * 0.88f)),
+		teamColor.getAlpha()
+	);
+
+	// 1. Cast shadow
+	g2.setColor(new Color(0, 0, 0, 60));
+	g2.fillOval(x + 3, y + 3, d - 1, d - 1);
+
+	// 2. Base disc
+	g2.setColor(base); // Apply base color
+	g2.fillOval(x, y, d, d);
+	Shape saved = g2.getClip();
+	g2.clip(new Ellipse2D.Float(x, y, d, d));
+
+	// 3. Top-left light wash
+	RadialGradientPaint lightGradient = new RadialGradientPaint(
+		new Point2D.Float(px - rad * 0.28f, py - rad * 0.28f),
+		rad * 0.95f,
+		new float[]{0.0f, 0.70f, 1.0f},
+		new Color[]{
+			new Color(255, 255, 255, 28),
+			new Color(255, 255, 255, 8),
+			new Color(255, 255, 255, 0)
+		}
+	);
+	g2.setPaint(lightGradient); // Apply Gradient
+	g2.fillOval(x, y, d, d);
+
+	// 4. Lower-right shading
+	RadialGradientPaint lowerShade = new RadialGradientPaint(
+		new Point2D.Float(px - rad * 0.30f, py - rad * 0.34f),
+		rad * 1.0f,
+		new float[]{0.62f, 1.0f},
+		new Color[]{
+			new Color(0, 0, 0, 0),
+			new Color(0, 0, 0, 34)
+		}
+	);
+	g2.setPaint(lowerShade); // Apply shade
+	g2.fillOval(x, y, d, d);
+
+	// 5. Restrained highlight
+	RadialGradientPaint highlight = new RadialGradientPaint(
+		new Point2D.Float(px - rad * 0.20f, py - rad * 0.20f),
+		rad * 0.22f,
+		new float[]{0.0f, 0.45f, 1.0f},
+		new Color[]{
+			new Color(255, 255, 255, 35),
+			new Color(255, 255, 255, 10),
+			new Color(255, 255, 255, 0)
+		}
+	);
+	g2.setPaint(highlight); // Apply highlight
+	g2.fillOval(x, y, d, d);
+	g2.setClip(saved);
+
+	// 6. Outline
+	g2.setColor(darken(base, 0.76f)); // Apply outline
+	g2.setStroke(new BasicStroke(1.0f));
+	g2.drawOval(x, y, d, d);
+
+	// 7. Bottom rim
+	g2.setColor(new Color(0, 0, 0, 22));
+	g2.drawArc(x + 1, y + 1, d - 2, d - 2, 200, 140);
+    }
+
+    private static Color darken(Color c, float factor) {
+	return new Color(
+		Math.max(0, (int)(c.getRed()   * factor)),
+		Math.max(0, (int)(c.getGreen() * factor)),
+		Math.max(0, (int)(c.getBlue()  * factor)),
+		c.getAlpha() - 100
+	);
+    }
+
+    @Override public void boardChanged() {
+	repaint();
+    }
+
+    @Override public void mousePressed(final MouseEvent e) {
+	if (boardBoll.isInPosition(e.getX(), e.getY())){
+	    startDrag(boardBoll, e);
+	    return;
 	}
 
-	for (Player awayPlayer : awayPlayers){
-	    g2.setColor(this.board.getAwayTeam().getColor());
-	    g2.fillOval(awayPlayer.getX() - size/2, awayPlayer.getY() - size/2, size, size);
+	if (hasNoPlayers()){
+	    return;
 	}
+
+	for (Player player : boardPlayers) {
+	    if (player.isInPosition(e.getX(), e.getY())) {
+		startDrag(player, e);
+		return;
+	    }
+	}
+
+	selectedObject = null;
+    }
+
+    @Override public void mouseDragged(final MouseEvent e) {
+	if (hasNoPlayers() || selectedObject == null){
+	    return;
+	}
+
+	int dX = e.getXOnScreen() - startMouseX;
+	int dY = e.getYOnScreen() - startMouseY;
+
+	selectedObject.setCoordPosition(startObjectX + dX, startObjectY + dY);
+
+	boardChanged();
+    }
+
+    @Override public void mouseReleased(final MouseEvent e) {
+	selectedObject = null;
+    }
+
+    @Override public void mouseMoved(final MouseEvent e) {}
+    @Override public void mouseExited(final MouseEvent e) {}
+    @Override public void mouseEntered(final MouseEvent e) {}
+
+    @Override public void mouseClicked(final MouseEvent e) {
+	if (hasNoPlayers()){
+	    return;
+	}
+
+	for (Player player : boardPlayers) {
+	    if (player.isInPosition(e.getX(), e.getY())) {
+		String input = JOptionPane.showInputDialog("Enter Player's name: ");
+		if (!input.isBlank()){
+		    player.setName(input);
+		    boardChanged();
+		}
+		return;
+	    }
+	}
+
+    }
+
+    private boolean hasNoPlayers(){
+	return boardPlayers == null || boardPlayers.isEmpty();
+    }
+
+    private void startDrag(Positionable object, final MouseEvent e) {
+	selectedObject = object;
+
+	startMouseX = e.getXOnScreen();
+	startMouseY = e.getYOnScreen();
+
+	startObjectX = selectedObject.getX();
+	startObjectY = selectedObject.getY();
+    }
+
+    public static Color contrastColor(Color color) {
+	double brightness =
+		0.299 * color.getRed() +
+		0.587 * color.getGreen() +
+		0.114 * color.getBlue();
+
+	return brightness > 186 ? Color.BLACK : Color.WHITE;
     }
 }
