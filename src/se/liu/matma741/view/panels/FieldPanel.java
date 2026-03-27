@@ -4,7 +4,7 @@ import se.liu.matma741.model.Boll;
 import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.Player;
 import se.liu.matma741.model.Positionable;
-import se.liu.matma741.view.TacticalBoard;
+import se.liu.matma741.model.TacticalBoard;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;

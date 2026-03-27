@@ -1,4 +1,4 @@
-package se.liu.matma741.view;
+package se.liu.matma741.model;
 
 import se.liu.matma741.model.Boll;
 import se.liu.matma741.model.Formation;

@@ -1,6 +1,6 @@
 package se.liu.matma741.view.panels;
 
-import se.liu.matma741.view.TacticalBoard;
+import se.liu.matma741.model.TacticalBoard;
 
 import javax.swing.*;
 import java.awt.*;

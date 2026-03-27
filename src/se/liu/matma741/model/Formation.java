@@ -14,8 +14,9 @@ import java.util.Map;
 
 public class Formation
 {
+    // How many positions that are on a Formation.
     private static final int SLOT_COUNT  = 11;
-    // Start of the left and right side on x-coordinates.
+    // Left and right limits of the pich in x-coordinates.
     private static final int FIELD_LEFT  = 105;
     private static final int FIELD_RIGHT = 856;
 

@@ -10,6 +10,7 @@ public interface Positionable
     int getX();
     int getY();
     void setCoordPosition(int x, int y);
+
     /**
      * Returns true if the given coordinates are close enough
      * to this object's position to be considered a hit.
