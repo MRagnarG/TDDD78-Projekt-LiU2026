@@ -7,7 +7,10 @@ import java.util.List;
 
 /**
  * Represents a football team on the {@link TacticalBoard}.
- * Has a {@link Formation}, it's {@link Player}s and a Color.
+ *
+ * <p>A team has a name, a color, a {@link Formation}, and a fixed
+ * list of {@link Player}s. The formation determines the positions
+ * assigned to the players on the field.</p>
  */
 public class Team
 {
@@ -19,6 +22,16 @@ public class Team
     private final Color         color;
     private final boolean       mirrored;
 
+    /**
+     * Creates a team with the given name, formation, players, color, and side.
+     *
+     * @param name the team name
+     * @param formation the team's initial formation
+     * @param players the team's players
+     * @param color the team's display color
+     * @param mirrored whether the team should be mirrored on the field
+     * @throws IllegalArgumentException if the team does not contain exactly 11 players
+     */
     public Team(final String name, final Formation formation,
 		final List<Player> players, final Color color,
 		final boolean mirrored)
@@ -41,6 +54,11 @@ public class Team
     public List<Player> getPlayers()  { return players; }
     public Color        getColor()    { return color; }
 
+    /**
+     * Sets a new formation for the team and applies it to the players.
+     *
+     * @param formation the new formation
+     */
     public void setFormation(final Formation formation) {
 	this.formation = formation;
 	applyFormation();
@@ -60,6 +78,14 @@ public class Team
 	}
     }
 
+    /**
+     * Creates a test team with 11 placeholder players.
+     *
+     * @param color the team's display color
+     * @param formation the formation name to use
+     * @param mirrored whether the team should be mirrored on the field
+     * @return a test team instance
+     */
     public static Team getTestTeam(final Color color, String formation, final boolean mirrored) {
 	List<Player> players = new ArrayList<>();
 	players.add(new Player("Player 1"));

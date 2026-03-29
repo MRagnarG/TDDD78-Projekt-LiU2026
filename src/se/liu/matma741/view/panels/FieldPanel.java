@@ -1,7 +1,7 @@
 package se.liu.matma741.view.panels;
 
 import se.liu.jonkv82.annotations.BorrowedCode;
-import se.liu.matma741.model.Boll;
+import se.liu.matma741.model.Ball;
 import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.Player;
 import se.liu.matma741.model.Positionable;
@@ -21,16 +21,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Represents the Field Panel displayed in the middle of the
- * screen, where the {@link TacticalBoard}, {@link Player}'s,
- * and {@link Boll} are displayed. Responsable for the graphics
- * of the app and also handles the mouse actions.
+ * Displays the field in the center of the window.
+ *
+ * <p>This panel is responsible for drawing the {@link TacticalBoard},
+ * its {@link Player}s, and the {@link Ball}. It also handles mouse
+ * interaction for selecting, dragging, and renaming players.</p>
  */
 public class FieldPanel extends JComponent implements Listener, MouseListener, MouseMotionListener
 {
     private TacticalBoard board;
     private List<Player> boardPlayers = new ArrayList<>();
-    private final Boll boardBoll ;
+    private final Ball boardBall;
     private Positionable selectedObject = null;
     private BufferedImage fieldImage = null;
     static final private int FIELD_WIDTH = 960;
@@ -44,6 +45,11 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
     private int startObjectX;
     private int startObjectY;
 
+    /**
+     * Creates the field panel for the given tactical board.
+     *
+     * @param board the tactical board to display
+     */
     public FieldPanel(TacticalBoard board) {
 	try {
 	    fieldImage = ImageIO.read(getClass().getResource("resources/textured_field.png"));
@@ -55,7 +61,7 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	this.board = board;
 	this.boardPlayers.addAll(board.getHomePlayers());
 	this.boardPlayers.addAll(board.getAwayPlayers());
-	this.boardBoll = board.getBoll();
+	this.boardBall = board.getBall();
 	this.addMouseListener(this);
 	this.addMouseMotionListener(this);
 	board.addListener(this);
@@ -101,9 +107,9 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	g2.setPaint(new RadialGradientPaint(center, radius, stops, colors));
 	g2.fillRect(0, 0, getWidth(), getHeight());
 
-	// Paint the players and the boll
+	// Paint the players and the ball
 	paintPlayers(g2); // Not Borrowed
-	paintBoll(g2); // Not Borrowed
+	paintBall(g2); // Not Borrowed
 
 	//Glow border around the field
 	int[] alphas  = { 15, 30, 60, 120 };
@@ -116,6 +122,11 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	}
     }
 
+    /**
+     * Paints both teams on the field.
+     *
+     * @param g2 the graphics context
+     */
     private void paintPlayers(Graphics2D g2) {
 	List<Player> homePlayers = this.board.getHomePlayers();
 	List<Player> awayPlayers = this.board.getAwayPlayers();
@@ -129,6 +140,13 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	paintTeam(g2, awayPlayers, board.getAwayTeam().getColor());
     }
 
+    /**
+     * Paints one team and its player labels.
+     *
+     * @param g2 the graphics context
+     * @param players the players to paint
+     * @param teamColor the color used for the team tokens
+     */
     private void paintTeam(Graphics2D g2, List<Player> players, Color teamColor) {
 	Font font = new Font("Arial", Font.BOLD, 9);
 	final int nameOffset = 10; // vertical gap between token and player name
@@ -143,8 +161,13 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	}
     }
 
-    private void paintBoll(Graphics2D g2){
-    	paintToken(g2, boardBoll.getXPos(), boardBoll.getYPos(), Color.WHITE, board.getBoll().getHitRange());
+    /**
+     * Paints the ball on the field.
+     *
+     * @param g2 the graphics context
+     */
+    private void paintBall(Graphics2D g2){
+    	paintToken(g2, boardBall.getXPos(), boardBall.getYPos(), Color.WHITE, board.getBall().getHitRange());
     }
 
     @BorrowedCode(source = "ChatGPT")
@@ -238,8 +261,8 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
     }
 
     @Override public void mousePressed(final MouseEvent e) {
-	if (boardBoll.isInPosition(e.getX(), e.getY())){
-	    startDrag(boardBoll, e);
+	if (boardBall.isInPosition(e.getX(), e.getY())){
+	    startDrag(boardBall, e);
 	    return;
 	}
 
@@ -296,10 +319,22 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 
     }
 
+    /**
+     * Checks whether there are any players to interact with.
+     *
+     * @return {@code true} if there are no players, otherwise {@code false}
+     */
     private boolean hasNoPlayers(){
 	return boardPlayers == null || boardPlayers.isEmpty();
     }
 
+    /**
+     * Starts dragging the given object by storing the mouse position
+     * and the object's original coordinates.
+     *
+     * @param object the object to drag
+     * @param e the mouse event that started the drag
+     */
     private void startDrag(Positionable object, final MouseEvent e) {
 	selectedObject = object;
 
@@ -310,6 +345,13 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	startObjectY = selectedObject.getYPos();
     }
 
+    /**
+     * Returns either black or white depending on which gives better
+     * contrast against the given color.
+     *
+     * @param color the background color
+     * @return {@code Color.BLACK} for bright colors, otherwise {@code Color.WHITE}
+     */
     @BorrowedCode(source = "ChatGPT")
     public static Color contrastColor(Color color) {
 	double brightness =

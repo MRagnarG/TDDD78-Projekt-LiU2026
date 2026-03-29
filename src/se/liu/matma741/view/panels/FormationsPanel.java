@@ -2,6 +2,7 @@ package se.liu.matma741.view.panels;
 
 import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.TacticalBoard;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -11,11 +12,13 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
- * Creates and handles the right panel where the
- * {@link se.liu.matma741.model.Formation}'s to be
- * choosen from are displayed.
+ * Displays the formation controls on the right side of the window.
+ *
+ * <p>This panel shows the available formations for the home and away
+ * teams and lets the user select which formation to apply.</p>
  */
 public class FormationsPanel extends JPanel implements Listener
 {
@@ -24,21 +27,25 @@ public class FormationsPanel extends JPanel implements Listener
 	    Path.of("src", "se", "liu", "matma741", "data", "formations");
 
 
-    private static final Color BG        = new Color(18, 18, 22);
-    private static final Color BG_LIST   = new Color(26, 26, 32);
-    private static final Color FG        = new Color(210, 210, 215);
+    private static final Color BACKGROUND_COLOR = new Color(18, 18, 22);
+    private static final Color LIST_BACKGROUND_COLOR = new Color(26, 26, 32);
+    private static final Color FOREGROUND_COLOR = new Color(210, 210, 215);
     private static final Color SELECTION = new Color(60, 100, 180);
 
     private final TacticalBoard board;
     private final JList<String> homeFormations;
     private final JList<String> awayFormations;
 
-
+    /**
+     * Creates a panel with formation lists for the home and away teams.
+     *
+     * @param board the tactical board connected to this panel
+     */
     public FormationsPanel(final TacticalBoard board) {
 	this.board = board;
 
 	setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-	setBackground(BG);
+	setBackground(BACKGROUND_COLOR);
 	setBorder(new EmptyBorder(12, 10, 12, 10));
 
 	List<String> formations = loadFormationNames();
@@ -91,9 +98,9 @@ public class FormationsPanel extends JPanel implements Listener
 	// Create an empty list to store the formation names
 	List<String> formationNames = new ArrayList<>();
 
-	try {
+	try  (Stream<Path> stream = Files.list(FORMATIONS_DIR)) {
 	    // Get all files in the formations directory
-	    List<Path> allFiles = Files.list(FORMATIONS_DIR).toList();
+	    List<Path> allFiles = stream.toList();
 
 	    // Loop through each file
 	    for (Path file : allFiles) {
@@ -123,6 +130,12 @@ public class FormationsPanel extends JPanel implements Listener
 	return formationNames;
     }
 
+    /**
+     * Creates and styles a list for showing formation names.
+     *
+     * @param items the formation names to include in the list
+     * @return a configured list component
+     */
     private JList<String> buildList(final List<String> items) {
 	// Convert the list to an array because JList wants an array
 	String[] itemArray = new String[items.size()];
@@ -137,8 +150,8 @@ public class FormationsPanel extends JPanel implements Listener
 	list.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
 	// Set colors
-	list.setBackground(BG_LIST);
-	list.setForeground(FG);
+	list.setBackground(LIST_BACKGROUND_COLOR);
+	list.setForeground(FOREGROUND_COLOR);
 
 	// Set font
 	list.setFont(new Font("Monospaced", Font.PLAIN, 13));
@@ -156,12 +169,18 @@ public class FormationsPanel extends JPanel implements Listener
 	return list;
     }
 
+    /**
+     * Wraps a list in a styled scroll pane.
+     *
+     * @param list the list to wrap
+     * @return a scroll pane containing the list
+     */
     private JScrollPane scrollFor(final JList<String> list) {
 	// Wrap the list in a scroll pane.
 	JScrollPane scroll = new JScrollPane(list);
 
 	// Set the background color of the scroll pane.
-	scroll.setBackground(BG_LIST);
+	scroll.setBackground(LIST_BACKGROUND_COLOR);
 
 	// Add a border around the scroll pane.
 	scroll.setBorder(BorderFactory.createLineBorder(new Color(50, 50, 60)));
@@ -172,11 +191,17 @@ public class FormationsPanel extends JPanel implements Listener
 	scroll.setMaximumSize(new Dimension(maxWidth, maxHeight));
 
 	// Also set the background of the inner visible area
-	scroll.getViewport().setBackground(BG_LIST);
+	scroll.getViewport().setBackground(LIST_BACKGROUND_COLOR);
 
 	return scroll;
     }
 
+    /**
+     * Creates a section label used above a formation list.
+     *
+     * @param text the label text
+     * @return a styled label
+     */
     private JLabel sectionLabel(final String text) {
 	// Create a label with the given text
 	JLabel label = new JLabel(text);
@@ -193,6 +218,12 @@ public class FormationsPanel extends JPanel implements Listener
 	return label;
     }
 
+    /**
+     * Selects the given value in the list if it exists.
+     *
+     * @param list the list to update
+     * @param value the value to select
+     */
     private static void selectInList(final JList<String> list, final String value) {
 	// Get the data model of the list so we can loop through its items
 	ListModel<String> model = list.getModel();

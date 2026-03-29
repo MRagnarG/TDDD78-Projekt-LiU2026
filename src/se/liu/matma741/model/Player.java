@@ -1,11 +1,12 @@
 package se.liu.matma741.model;
 
 /**
- * Represents a player on the {@link TacticalBoard}. It implements
- * {@link Positionable},so it has x-coordinate and y-coordinate
- * position and can be moved by the user. Every player have it's
- * own {@link Position} that is based on the {@link Formation},
- * used by the player's {@link Team}. Each player has it's own name.
+ * Represents a player on the {@link TacticalBoard}.
+ *
+ * <p>A player implements {@link Positionable}, which means it has a
+ * position on the field and can be selected and moved by the user.
+ * Each player also has a name and a {@link Position} label assigned
+ * from the team's current {@link Formation}.</p>
  */
 public class Player implements Positionable
 {
@@ -13,17 +14,47 @@ public class Player implements Positionable
     private Position positionLabel = null; // set by Formation.applyPositions, read-only in the UI
     private int  xPos;
     private int  yPos;
-    private static final int HIT_RANGE = 15; // Range to be considered a "hit" with the mouse.
 
+    /**
+     * Hit range in pixels used for mouse interaction.
+     */
+    private static final int HIT_RANGE = 15;
+
+    /**
+     * Creates a player with the given name.
+     *
+     * @param name the player's name
+     */
     public Player(final String name) {
 	this.name = name;
     }
 
+    /**
+     * Returns the player's name.
+     *
+     * @return the player's name
+     */
     public String getName()            { return name; }
+
+    /**
+     * Sets the player's name.
+     *
+     * @param name the new player name
+     */
     public void   setName(String name) { this.name = name; }
 
-    // Used to set and get the positionLabel of a player.
+    /**
+     * Returns the player's position label.
+     *
+     * @return the assigned position label, or null if none has been set
+     */
     public Position getPositionLabel() { return positionLabel; }
+
+    /**
+     * Sets the player's position label.
+     *
+     * @param label the new position label
+     */
     public void setPositionLabel(final Position label) { this.positionLabel = label; }
 
     @Override public int getXPos() { return xPos; }

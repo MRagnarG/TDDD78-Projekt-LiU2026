@@ -1,13 +1,14 @@
 package se.liu.matma741.model;
 
 /**
- * Enum each possibe position on a formation. It's primarly key is
- * the abreviation of the position name, but the full position
- * name is possible to be accessed by getPosName. Each position
- * belongs to a position group, ex.: DEFENDER, MIDFIELDER, etc.
+ * Possible player positions used in a formation.
+ *
+ * <p>Each constant stores a full position name and a position group,
+ * such as goalkeeper, defender, midfielder, or forward.</p>
  */
 public enum Position {
     // CONSTANT_NAME( POSITION_FULL_NAME, POSITION_GROUP)
+    // Used by Formation.loadSlots() via Position.valueOf(posName)
     GK ("Goalkeeper",           Group.GOALKEEPER),
     CB ("Centre-Back",          Group.DEFENDER),
     LB ("Left-Back",            Group.DEFENDER),
@@ -24,8 +25,7 @@ public enum Position {
     ST ("Striker",              Group.FORWARD);
 
     /**
-     * Represents the position Group. Used primarly to create teams,
-     * formations and organize them on the field.
+     * Represents the position category a position belongs to.
      */
     public enum Group {
         GOALKEEPER, DEFENDER, MIDFIELDER, FORWARD
@@ -39,4 +39,25 @@ public enum Position {
         this.posGroup = posGroup;
     }
 
+    /**
+     * Returns the full name of this position.
+     *
+     * @return the full position name
+     */
+    public String getPosName() {
+        return posName;
+    }
+
+    /**
+     * Returns the group this position belongs to.
+     *
+     * @return the position group
+     */
+    public Group getPosGroup() {
+        return posGroup;
+    }
+
+    @Override public String toString() {
+        return "Position{" + "posName='" + getPosName() + '\'' + ", posGroup=" + getPosGroup() + '}';
+    }
 }

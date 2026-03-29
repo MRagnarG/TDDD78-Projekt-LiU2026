@@ -1,15 +1,19 @@
 package se.liu.matma741.view;
 
+import se.liu.matma741.model.TacticalBoard;
 import se.liu.matma741.model.Team;
 import se.liu.matma741.view.panels.MainPanel;
 import se.liu.matma741.view.panels.RightPanel;
-import se.liu.matma741.model.TacticalBoard;
 
 import javax.swing.*;
 import java.awt.*;
 
 /**
- * Main application window for the tactical board.
+ * Main application window for DrawingBoard.
+ *
+ * <p>Creates and lays out the main application window containing
+ * the {@link se.liu.matma741.view.panels.FieldPanel} and
+ * the {@link se.liu.matma741.view.panels.FormationsPanel}.</p>
  */
 public class WindowFrame extends JFrame
 {

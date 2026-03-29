@@ -17,18 +17,31 @@ import java.util.Map;
  */
 public class Formation
 {
-    // How many positions that are on a Formation.
+    /**
+     * Number of slots in a formation.
+     */
     private static final int SLOT_COUNT  = 11;
-    // Left and right limits of the pich in x-coordinates.
+
+    // Left and right limits of the pitch in x-coordinates.
     private static final int FIELD_LEFT  = 105;
     private static final int FIELD_RIGHT = 856;
 
     private final String name;
 
+    /**
+     * Creates a formation with the given name.
+     *
+     * @param name the formation name, for example "433"
+     */
     public Formation(final String name) {
 	this.name = name;
     }
 
+    /**
+     * Returns the name of this formation.
+     *
+     * @return the formation name
+     */
     public String getName() { return name; }
 
     @Override public String toString() {
@@ -70,6 +83,14 @@ public class Formation
     }
 
 
+    /**
+     * Loads the formation slots from the JSON file that matches this formations
+     * name.
+     *
+     * @return a list of slots in the order they appear in the file
+     * @throws IOException if the file cannot be read
+     * @throws IllegalStateException if the file does not contain exactly 11 slots
+     */
     @SuppressWarnings("unchecked")
     private List<Slot> loadSlots() throws IOException {
 	String json = Files.readString(
@@ -107,17 +128,17 @@ public class Formation
     }
 
     /**
-     * A Slot is a representation of one row on the Formation
-     * JSON file, where you have the Position of the Player
-     * such as the coordinates it should be spawned.
-     * Example: { "position": "ST",  "x": 445, "y": 290 } .
+     * Represents one slot in a formation file.
+     *
+     * <p>A slot contains the position label and the coordinates where a
+     * player assigned to that slot should be placed on the field.</p>
      */
     private static final class Slot {
-	final Position position;
-	final int x;
-	final int y;
+	private final Position position;
+	private final int x;
+	private final int y;
 
-	Slot(final Position position, final int x, final int y) {
+	private Slot(final Position position, final int x, final int y) {
 	    this.position = position;
 	    this.x = x;
 	    this.y = y;
