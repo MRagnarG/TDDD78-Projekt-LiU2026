@@ -309,6 +309,10 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	for (Player player : boardPlayers) {
 	    if (player.isInPosition(e.getX(), e.getY())) {
 		String input = JOptionPane.showInputDialog("Enter Player's name: ");
+		if (input == null) {
+		    return; // User pressed Cancel
+		}
+
 		if (!input.isBlank()){
 		    player.setName(input);
 		    boardChanged();
