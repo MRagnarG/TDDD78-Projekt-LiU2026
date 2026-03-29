@@ -8,10 +8,13 @@ import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Represents a football formation used by a {@link Team}
+ * on the {@link TacticalBoard}.
+ */
 public class Formation
 {
     // How many positions that are on a Formation.

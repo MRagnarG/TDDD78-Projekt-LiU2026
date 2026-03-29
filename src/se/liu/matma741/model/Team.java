@@ -3,10 +3,12 @@ package se.liu.matma741.model;
 import java.awt.*;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
+/**
+ * Represents a football team on the {@link TacticalBoard}.
+ * Has a {@link Formation}, it's {@link Player}s and a Color.
+ */
 public class Team
 {
     private static final int PLAYER_COUNT = 11;
@@ -35,7 +37,6 @@ public class Team
 	applyFormation();
     }
 
-    public String       getName()     { return name; }
     public Formation    getFormation(){ return formation; }
     public List<Player> getPlayers()  { return players; }
     public Color        getColor()    { return color; }

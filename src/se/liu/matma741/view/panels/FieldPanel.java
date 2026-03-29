@@ -1,5 +1,6 @@
 package se.liu.matma741.view.panels;
 
+import se.liu.jonkv82.annotations.BorrowedCode;
 import se.liu.matma741.model.Boll;
 import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.Player;
@@ -19,17 +20,21 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Represents the Field Panel displayed in the middle of the
+ * screen, where the {@link TacticalBoard}, {@link Player}'s,
+ * and {@link Boll} are displayed. Responsable for the graphics
+ * of the app and also handles the mouse actions.
+ */
 public class FieldPanel extends JComponent implements Listener, MouseListener, MouseMotionListener
 {
     private TacticalBoard board;
     private List<Player> boardPlayers = new ArrayList<>();
-    final Boll boardBoll ;
+    private final Boll boardBoll ;
     private Positionable selectedObject = null;
     private BufferedImage fieldImage = null;
     static final private int FIELD_WIDTH = 960;
     static final private int FIELD_HEIGHT = 596;
-
-    private static final int RADIUS = 15; // token radius in pixels
 
     // Start X and Y coordinates to the mouse.
     private int startMouseX;
@@ -73,6 +78,7 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	applyVisualFX(g2);
     }
 
+    @BorrowedCode(source ="ChatGPT")
     private void applyRenderingHints(Graphics2D g2) {
 	g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING,       RenderingHints.VALUE_ANTIALIAS_ON);
 	g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING,  RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -81,6 +87,7 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	g2.setRenderingHint(RenderingHints.KEY_COLOR_RENDERING,    RenderingHints.VALUE_COLOR_RENDER_QUALITY);
     }
 
+    @BorrowedCode(source = "ChatGPT")
     private void applyVisualFX(Graphics2D g2) {
 
 	//Vignette
@@ -95,11 +102,11 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	g2.fillRect(0, 0, getWidth(), getHeight());
 
 	// Paint the players and the boll
-	paintPlayers(g2);
-	paintBoll(g2);
+	paintPlayers(g2); // Not Borrowed
+	paintBoll(g2); // Not Borrowed
 
 	//Glow border around the field
-	int[] alphas  = { 15, 35, 60, 120 };
+	int[] alphas  = { 15, 30, 60, 120 };
 	int[] offsets = {  8,  5,  3,   0 };
 	for (int i = 0; i < alphas.length; i++) {
 	    int o = offsets[i];
@@ -127,20 +134,20 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	final int nameOffset = 10; // vertical gap between token and player name
 
 	for (Player p : players) {
-	    paintToken(g2, p.getX(), p.getY(), teamColor, RADIUS);
+	    paintToken(g2, p.getXPos(), p.getYPos(), teamColor, p.getHitRange());
 	    g2.setFont(font);
 	    g2.setColor(Color.WHITE);
-	    g2.drawString(p.getName(), p.getX() - RADIUS, p.getY() + RADIUS + nameOffset);
+	    g2.drawString(p.getName(), p.getXPos() - p.getHitRange(), p.getYPos() + p.getHitRange() + nameOffset);
 	    g2.setColor(contrastColor(teamColor));
-	    g2.drawString(p.getPositionLabel().name(), p.getX() - 7, p.getY() + 5);
+	    g2.drawString(p.getPositionLabel().name(), p.getXPos() - 7, p.getYPos() + 5);
 	}
     }
 
     private void paintBoll(Graphics2D g2){
-	int size = RADIUS / 3;
-    	paintToken(g2, boardBoll.getX(), boardBoll.getY(), Color.WHITE, size);
+    	paintToken(g2, boardBoll.getXPos(), boardBoll.getYPos(), Color.WHITE, board.getBoll().getHitRange());
     }
 
+    @BorrowedCode(source = "ChatGPT")
     private static void paintToken(Graphics2D g2, int px, int py, Color teamColor, int rad) {
 	int d = rad * 2;
 	int x = px - rad;
@@ -216,6 +223,7 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	g2.drawArc(x + 1, y + 1, d - 2, d - 2, 200, 140);
     }
 
+    @BorrowedCode(source = "ChatGPT")
     private static Color darken(Color c, float factor) {
 	return new Color(
 		Math.max(0, (int)(c.getRed()   * factor)),
@@ -298,10 +306,11 @@ public class FieldPanel extends JComponent implements Listener, MouseListener, M
 	startMouseX = e.getXOnScreen();
 	startMouseY = e.getYOnScreen();
 
-	startObjectX = selectedObject.getX();
-	startObjectY = selectedObject.getY();
+	startObjectX = selectedObject.getXPos();
+	startObjectY = selectedObject.getYPos();
     }
 
+    @BorrowedCode(source = "ChatGPT")
     public static Color contrastColor(Color color) {
 	double brightness =
 		0.299 * color.getRed() +

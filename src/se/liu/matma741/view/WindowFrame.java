@@ -8,11 +8,19 @@ import se.liu.matma741.model.TacticalBoard;
 import javax.swing.*;
 import java.awt.*;
 
+/**
+ * Main application window for the tactical board.
+ */
 public class WindowFrame extends JFrame
 {
     private static final int WINDOW_WIDTH = 1280;
     private static final int WINDOW_HEIGHT = 720;
 
+    /**
+     * Creates and displays the main application window.
+     *
+     * @param board the tactical board shown in this window
+     */
     public WindowFrame(TacticalBoard board) {
 	setTitle("DrawingBoard");
 	setSize(WINDOW_WIDTH, WINDOW_HEIGHT);
@@ -26,11 +34,18 @@ public class WindowFrame extends JFrame
 	setVisible(true);
     }
 
+    /**
+     * Starts the tactical board application.
+     * The UI is created on the Swing event dispatch thread. A test
+     * {@link TacticalBoard} with two sample teams is created and then
+     * shown inside a new WindowFrame.
+     *
+     */
     public static void main(String[] args) {
 	SwingUtilities.invokeLater(() -> {
 	    TacticalBoard board = new TacticalBoard(
-		    Team.getTestTeam(new Color(242, 140, 40), "352", false),
-		    Team.getTestTeam(Color.BLUE, "41212", true));
+		    Team.getTestTeam(new Color(242, 140, 40), "433", false),
+		    Team.getTestTeam(Color.BLUE, "4231", true));
 	    WindowFrame window = new WindowFrame(board);
 	    window.setVisible(true);
 	});

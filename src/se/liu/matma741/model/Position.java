@@ -1,5 +1,11 @@
 package se.liu.matma741.model;
 
+/**
+ * Enum each possibe position on a formation. It's primarly key is
+ * the abreviation of the position name, but the full position
+ * name is possible to be accessed by getPosName. Each position
+ * belongs to a position group, ex.: DEFENDER, MIDFIELDER, etc.
+ */
 public enum Position {
     // CONSTANT_NAME( POSITION_FULL_NAME, POSITION_GROUP)
     GK ("Goalkeeper",           Group.GOALKEEPER),
@@ -17,6 +23,10 @@ public enum Position {
     RW ("Right Winger",         Group.FORWARD),
     ST ("Striker",              Group.FORWARD);
 
+    /**
+     * Represents the position Group. Used primarly to create teams,
+     * formations and organize them on the field.
+     */
     public enum Group {
         GOALKEEPER, DEFENDER, MIDFIELDER, FORWARD
     }
@@ -28,8 +38,5 @@ public enum Position {
         this.posName  = posName;
         this.posGroup = posGroup;
     }
-
-    public String getPosName()  { return posName; }
-    public Group  getPosGroup() { return posGroup; }
 
 }

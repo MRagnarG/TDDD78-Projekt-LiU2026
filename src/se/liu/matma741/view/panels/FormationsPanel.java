@@ -2,7 +2,6 @@ package se.liu.matma741.view.panels;
 
 import se.liu.matma741.model.Listener;
 import se.liu.matma741.model.TacticalBoard;
-
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -12,12 +11,15 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.stream.Collectors;
 
+/**
+ * Creates and handles the right panel where the
+ * {@link se.liu.matma741.model.Formation}'s to be
+ * choosen from are displayed.
+ */
 public class FormationsPanel extends JPanel implements Listener
 {
 
-    List<String> formations = new ArrayList<>();
     private static final Path FORMATIONS_DIR =
 	    Path.of("src", "se", "liu", "matma741", "data", "formations");
 
@@ -28,8 +30,8 @@ public class FormationsPanel extends JPanel implements Listener
     private static final Color SELECTION = new Color(60, 100, 180);
 
     private final TacticalBoard board;
-    private final JList<String> homeList;
-    private final JList<String> awayList;
+    private final JList<String> homeFormations;
+    private final JList<String> awayFormations;
 
 
     public FormationsPanel(final TacticalBoard board) {
@@ -41,23 +43,23 @@ public class FormationsPanel extends JPanel implements Listener
 
 	List<String> formations = loadFormationNames();
 
-	homeList = buildList(formations);
-	awayList = buildList(formations);
+	homeFormations = buildList(formations);
+	awayFormations = buildList(formations);
 
 	// Pre-select the current formation for each team
-	selectInList(homeList, board.getHomeTeam().getFormation().getName());
-	selectInList(awayList, board.getAwayTeam().getFormation().getName());
+	selectInList(homeFormations, board.getHomeTeam().getFormation().getName());
+	selectInList(awayFormations, board.getAwayTeam().getFormation().getName());
 
-	// When the user finishes selecting a formation in the home list,
+	// When the user finishes selecting a formation in the home/away list,
 	// apply it to the home team on the board.
-	homeList.addListSelectionListener(e -> {
-	    if (!e.getValueIsAdjusting() && homeList.getSelectedValue() != null) {
-		this.board.setHomeFormation(homeList.getSelectedValue());
+	homeFormations.addListSelectionListener(e -> {
+	    if (!e.getValueIsAdjusting() && homeFormations.getSelectedValue() != null) {
+		this.board.setHomeFormation(homeFormations.getSelectedValue());
 	    }
 	});
-	awayList.addListSelectionListener(e -> {
-	    if (!e.getValueIsAdjusting() && awayList.getSelectedValue() != null) {
-		this.board.setAwayFormation(awayList.getSelectedValue());
+	awayFormations.addListSelectionListener(e -> {
+	    if (!e.getValueIsAdjusting() && awayFormations.getSelectedValue() != null) {
+		this.board.setAwayFormation(awayFormations.getSelectedValue());
 	    }
 	});
 
@@ -66,16 +68,16 @@ public class FormationsPanel extends JPanel implements Listener
 	add(Box.createVerticalStrut(15));
 	add(sectionLabel("HOME FORMATION"));
 	add(Box.createVerticalStrut(6));
-	add(scrollFor(homeList));
+	add(scrollFor(homeFormations));
 	add(Box.createVerticalStrut(150));
 	add(sectionLabel("AWAY FORMATION"));
 	add(Box.createVerticalStrut(6));
-	add(scrollFor(awayList));
+	add(scrollFor(awayFormations));
     }
 
     @Override public void boardChanged() {
-	selectInList(homeList, board.getHomeTeam().getFormation().getName());
-	selectInList(awayList, board.getAwayTeam().getFormation().getName());
+	selectInList(homeFormations, board.getHomeTeam().getFormation().getName());
+	selectInList(awayFormations, board.getAwayTeam().getFormation().getName());
     }
 
     /**
